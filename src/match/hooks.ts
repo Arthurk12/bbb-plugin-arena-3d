@@ -83,7 +83,7 @@ export const useMatchState = (pluginApi: PluginApi): UseMatchStateResult => {
   }, [replaceEntry, match?.entryId, match?.active, match?.round]);
 
   return {
-    match, start, newRound, stop,
+    match, loaded: !loading && !error, start, newRound, stop,
   };
 };
 
