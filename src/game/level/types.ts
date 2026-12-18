@@ -1,4 +1,4 @@
-import type { Group } from 'three';
+import type { Group, Mesh, Vector3 } from 'three';
 import { Vec3 } from '../../commons/types';
 import { Aabb } from '../geometry/types';
 
@@ -20,10 +20,20 @@ export interface Hazard extends Aabb {
   damagePerSecond: number;
 }
 
-export interface PickupDefinition {
+export interface HealthKitDefinition {
+  kind: 'health';
   position: Vec3;
+  /** Health it gives. */
   heal: number;
 }
+
+/** Tops up every weapon's reserve by its `ammo.pack`. */
+export interface AmmoBoxDefinition {
+  kind: 'ammo';
+  position: Vec3;
+}
+
+export type PickupDefinition = HealthKitDefinition | AmmoBoxDefinition;
 
 export interface SpawnPoint {
   position: Vec3;
@@ -60,9 +70,18 @@ export interface StairsOptions {
   material: MaterialId;
 }
 
+/** The sky dome; see `createSky`. */
+export interface Sky {
+  mesh: Mesh;
+  /** Moves the dome with the viewer and advances the stars' twinkle. */
+  update: (now: number, viewer: Vector3) => void;
+}
+
 /** The level's meshes, ready to add to a scene. */
 export interface BuiltLevel {
   group: Group;
-  /** One mesh per pickup, in the order of `LevelDefinition.pickups`. */
-  pickups: Group[];
+  /** Per-frame animation (sky, neon, pads, slime, pickups); allocates nothing. */
+  animate: (now: number, viewer: Vector3) => void;
+  /** Shows or hides a health kit or ammo box and its glow (index in `LevelDefinition.pickups`). */
+  setPickupAvailable: (index: number, on: boolean) => void;
 }
